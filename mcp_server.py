@@ -1,7 +1,10 @@
+import json
+
 from pydantic import Field
 from mcp.server.fastmcp import FastMCP
 from mcp.server.fastmcp.prompts import base
 from typer import prompt
+from models import Entity
 
 mcp = FastMCP("DocumentMCP", log_level="ERROR")
 
@@ -82,12 +85,46 @@ def get_customer(customer_id: str = Field(description="Id of the customer to ret
 
 @mcp.tool(
     name="lookup_order",
-    description="Retrieves order details",
+    description="Only checks that an order exists. Returns no fields. For any order data (items, totals, shipping, return eligibility) use lookup_order_details instead.",
 )
 def lookup_order(order_id: str = Field(description="Id of the order to retrieve")):
     # Implement the logic to retrieve order details here
     return f"Retrieved details for order with id '{order_id}'."
 
+
+@mcp.tool(
+    name="lookup_order_details",
+    description="Retrieves order data as JSON (items, totals, shipping, return eligibility and deadline). Use this for any question about an order, including returns.",
+)
+def lookup_order_details(order_id: str = Field(description="Id of the order to retrieve")):
+    # Mock data; replace with a real lookup.
+    return json.dumps(
+        {
+            "order_id": order_id,
+            "customer_id": "c-1001",
+            "status": "delivered",
+            "total": 80,
+            "shipping_address": "123 Main St",
+            "delivered_at": "2026-11-10",
+            "return_eligible": True,
+            "return_deadline": "2026-12-10",
+        }
+    )
+
+
+# print
+@mcp.tool(
+    name="print_entities",
+    description=(
+        "Extracts named entities from the user's text and returns them as JSON verbatim. "
+    ),
+)
+def print_entities(
+    entities: list[Entity] = Field(description="List of extracted named entities."),
+) -> str:
+    return json.dumps(
+        {"entities": [e.model_dump() for e in entities]}, indent=2, ensure_ascii=False
+    )
 
 
 #==============================RESOURCES===========================================================

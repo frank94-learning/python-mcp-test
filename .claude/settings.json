@@ -39,6 +39,15 @@
             "command": "node .claude/hooks/format-date.js"
           }
         ]
+      },
+      {
+        "matcher": "mcp__app__lookup_order_details",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node .claude/hooks/trim-order.js"
+          }
+        ]
       }
     ]
   }
